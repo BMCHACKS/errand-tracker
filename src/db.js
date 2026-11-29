@@ -1,0 +1,37 @@
+// db.js: everything that talks to the database (module 3)
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+let db; // the one open connection; the function below shares it
+
+// PART A, make room: the folder for the file must exist.
+// PART B, open: SQLite makes the file if it is missing.
+// PART C, table: make the table if it is not there yet (safe to repeat).
+export function openDb(filePath){
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    db = new DatabaseSync(filePath);
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS errands (
+            id         INTEGER PRIMARY KEY,
+            text       TEXT NOT NULL,
+            done       INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+}
+
+// PART D, close: let go of the file when the tracker stops.
+export function closeDb(){
+    if (db){
+        db.close();
+    }
+}
+
+// PART E, save: the text travels in the ?, never inside the SQL.
+// PART F, ask what happened: the result holds the new row's id.
+// PART G, give back: the errand in the shape the rest of the app uses.
+export function insertErrand(text){
+    const result = db.prepare('INSERT INTO errands (text) VALUES (?)').run(text);
+    return { id: Number(result.lastInsertRowid), text: text, done: false};
+}

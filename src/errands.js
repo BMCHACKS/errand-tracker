@@ -1,3 +1,23 @@
+import { openDb, closeDb, insertErrand } from './db.js';
+
+export function setup(filePath){
+    openDb(filePath);
+}
+
+export function shutdown(){
+    closeDb();
+}
+
+export function add(text){
+    const clean = text.trim();
+    if (clean === ''){
+        return 'Errand text cannot be empty.';
+    }
+
+    const errand = insertErrand(clean);
+    return 'Added #' + errand.id + ': ' + errand.text;
+}
+
 // errands.js: your errand tracker. You write this file, starting in module 2.
 //
 // cli.js calls the command functions at the bottom (add, list, search, done).
@@ -75,18 +95,19 @@ export function searchErrands(list, query) {
 
 // Lab 2.10. Add an errand with the next id and return 'Added #1: Buy rice'.
 // Refuse empty text (or only spaces) with 'Errand text cannot be empty.'
-export function add(text) {
-    text = text.trim();
 
-    if (text.length === 0) {
-        return "Errand text cannot be empty.";
-    }
+// export function add(text) {
+//     text = text.trim();
 
-    errands.push({ id: nextId, text: text, done: false });
-    nextId++;
+//     if (text.length === 0) {
+//         return "Errand text cannot be empty.";
+//     }
 
-    return "Added #" + (nextId - 1) + ": " + text;
-}
+//     errands.push({ id: nextId, text: text, done: false });
+//     nextId++;
+
+//     return "Added #" + (nextId - 1) + ": " + text;
+// }
 
 // Lab 2.10: list('') returns formatList of every errand.
 // Capstone 2: list('open') and list('done').
