@@ -13,9 +13,9 @@ export function openDb(filePath){
     db = new DatabaseSync(filePath);
     db.exec(`
         CREATE TABLE IF NOT EXISTS errands (
-            id         INTEGER PRIMARY KEY,
-            text       TEXT NOT NULL,
-            done       INTEGER NOT NULL DEFAULT 0,
+            id INTEGER PRIMARY KEY,
+            text TEXT NOT NULL,
+            done INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
     `);
@@ -34,4 +34,21 @@ export function closeDb(){
 export function insertErrand(text){
     const result = db.prepare('INSERT INTO errands (text) VALUES (?)').run(text);
     return { id: Number(result.lastInsertRowid), text: text, done: false};
+}
+
+function toErrand(row){
+    let d = false;
+    if (row.done === 1) d = true;
+    return {id: row.id, text: row.text, done: d};
+}
+
+export function allErrands(){
+    let errandsObj = db.prepare('SELECT id, text, done FROM errands ORDER BY id').all();
+    let errands    = [];
+
+    for (const row of errandsObj){
+        errands.push(toErrand(row));
+    }
+
+    return errands;
 }

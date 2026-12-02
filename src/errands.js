@@ -1,4 +1,4 @@
-import { openDb, closeDb, insertErrand } from './db.js';
+import { openDb, closeDb, insertErrand, allErrands } from './db.js';
 
 export function setup(filePath){
     openDb(filePath);
@@ -115,7 +115,7 @@ export function list(which) {
     which = which.trim().toLowerCase();
 
     if (which === "") {
-        return formatList(errands);
+        return formatList(allErrands());
     }
 
     if (which !== "open" && which !== "done") {
