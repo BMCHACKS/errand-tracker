@@ -70,3 +70,9 @@ export function deleteErrandRow(id){
     db.prepare('DELETE FROM errands WHERE id = ?').run(id);
 }
 
+export function setDone(id, isDone){
+    let flag = 0;
+    if (isDone) flag = 1;
+
+    db.prepare('UPDATE errands SET done = ? WHERE id = ?').run(flag, id);
+}

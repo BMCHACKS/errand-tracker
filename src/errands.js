@@ -1,4 +1,4 @@
-import { openDb, closeDb, insertErrand, allErrands, getErrand, deleteErrandRow } from './db.js';
+import { openDb, closeDb, insertErrand, allErrands, getErrand, deleteErrandRow, setDone } from './db.js';
 
 export function setup(filePath){
     openDb(filePath);
@@ -28,6 +28,22 @@ export function remove(idText){
 
     deleteErrandRow(id);
     return 'Deleted #' + id + " : " + errand.text;
+}
+
+export function done(idText){
+    let id     = Number(idText);
+    let errand = getErrand(id);
+
+    if (errand === undefined){
+        return "No errand #" + id;
+    }
+
+    if (errand.done === true) {
+        return "#" + id + " is already done.";
+    }
+
+    setDone(id, true);
+    return "Done #" + id + " : " + errand.text; 
 }
 
 // errands.js: your errand tracker. You write this file, starting in module 2.
@@ -169,16 +185,16 @@ export function search(query) {
 
 // Lab 2.12. idText is what was typed, for example '2'.
 // Return 'Done #2: Pay the bill', 'No errand #9.' or '#2 is already done.'
-export function done(idText) {
-    if (!(idText < nextId && idText > 0)) {
-        return "No errand #" + idText + ".";
-    }
+// export function done(idText) {
+//     if (!(idText < nextId && idText > 0)) {
+//         return "No errand #" + idText + ".";
+//     }
 
-    let errand = errands[idText - 1];
-    if (errand.done) {
-        return "#" + idText + " is already done.";
-    }
+//     let errand = errands[idText - 1];
+//     if (errand.done) {
+//         return "#" + idText + " is already done.";
+//     }
 
-    errands[idText - 1].done = true;
-    return "Done #" + errand.id + ": " + errand.text;
-}
+//     errands[idText - 1].done = true;
+//     return "Done #" + errand.id + ": " + errand.text;
+// }
