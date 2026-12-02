@@ -52,3 +52,21 @@ export function allErrands(){
 
     return errands;
 }
+
+// PART A, ask: one row for this id, or undefined otherwise
+// PART B, if row is undefined, return undefined
+// PART C, call toErrand(row) and return the errand
+export function getErrand(id){
+    const row = db.prepare('SELECT id, text, done FROM errands WHERE id = ?').get(id);
+    if (row === undefined){
+        return undefined;
+    }
+
+    return toErrand(row);
+}
+
+// PART A, delete: the id travels in the ?.
+export function deleteErrandRow(id){
+    db.prepare('DELETE FROM errands WHERE id = ?').run(id);
+}
+

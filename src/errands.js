@@ -1,4 +1,4 @@
-import { openDb, closeDb, insertErrand, allErrands } from './db.js';
+import { openDb, closeDb, insertErrand, allErrands, getErrand, deleteErrandRow } from './db.js';
 
 export function setup(filePath){
     openDb(filePath);
@@ -16,6 +16,18 @@ export function add(text){
 
     const errand = insertErrand(clean);
     return 'Added #' + errand.id + ': ' + errand.text;
+}
+
+export function remove(idText){
+    let id     = Number(idText);
+    let errand = getErrand(id); 
+    
+    if (errand === undefined){
+        return "No errand #" + id + ".";
+    }
+
+    deleteErrandRow(id);
+    return 'Deleted #' + id + " : " + errand.text;
 }
 
 // errands.js: your errand tracker. You write this file, starting in module 2.
