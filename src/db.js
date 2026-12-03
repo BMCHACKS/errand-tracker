@@ -43,10 +43,10 @@ function toErrand(row){
 }
 
 export function allErrands(){
-    let errandsObj = db.prepare('SELECT id, text, done FROM errands ORDER BY id').all();
-    let errands    = [];
+    let errandsRows = db.prepare('SELECT id, text, done FROM errands ORDER BY id').all();
+    let errands     = [];
 
-    for (const row of errandsObj){
+    for (const row of errandsRows){
         errands.push(toErrand(row));
     }
 
@@ -75,4 +75,29 @@ export function setDone(id, isDone){
     if (isDone) flag = 1;
 
     db.prepare('UPDATE errands SET done = ? WHERE id = ?').run(flag, id);
+}
+
+export function findErrands(query){
+    let errandsRows = db.prepare('SELECT id, text, done FROM errands WHERE text LIKE ? ORDER by id').all('%'+ query + '%');
+    let errands     = [];
+
+    for (const row of errandsRows){
+        errands.push(toErrand(row));
+    }
+
+    return errands;
+}
+
+export function errandsByDone(isDone){
+    let flag = 0;
+    if (isDone) flag = 1;
+
+    let errandsRows = db.prepare('SELECT id, text, done FROM errands WHERE done = ?').all(isDone);
+    let errands     = [];
+
+    for (const row of errandsRows){
+        errands.push(toErrand(row));
+    }
+    
+    return errands;
 }

@@ -1,4 +1,4 @@
-import { openDb, closeDb, insertErrand, allErrands, getErrand, deleteErrandRow, setDone } from './db.js';
+import { openDb, closeDb, insertErrand, allErrands, getErrand, deleteErrandRow, setDone, findErrands, errandsByDone } from './db.js';
 
 export function setup(filePath){
     openDb(filePath);
@@ -27,7 +27,7 @@ export function remove(idText){
     }
 
     deleteErrandRow(id);
-    return 'Deleted #' + id + " : " + errand.text;
+    return 'Deleted #' + id + ": " + errand.text;
 }
 
 export function done(idText){
@@ -35,7 +35,7 @@ export function done(idText){
     let errand = getErrand(id);
 
     if (errand === undefined){
-        return "No errand #" + id;
+        return "No errand #" + id + ".";
     }
 
     if (errand.done === true) {
@@ -43,7 +43,31 @@ export function done(idText){
     }
 
     setDone(id, true);
-    return "Done #" + id + " : " + errand.text; 
+    return "Done #" + id + ": " + errand.text; 
+}
+
+
+export function search(query){
+    query = query.trim().toLowerCase();
+
+    if (query.trim() === ''){
+        return "Type what to search for, for example: search rice";
+    }
+
+    let matches = findErrands(query);
+    let errands = [];
+
+    if (matches.length === 0){
+        return "No errands match \"" + query + "\".";
+    }
+
+    for (const errand of matches){
+        errands.push(formatErrand(errand));
+    }
+
+    errands.push(errands.length + " found");
+
+    return errands.join("\n");
 }
 
 // errands.js: your errand tracker. You write this file, starting in module 2.
@@ -94,8 +118,9 @@ export function formatList(list) {
 
 // Lab 2.12. How many errands in the list are not done.
 export function countOpen(list) {
-    let count = 0;
-    for (const errand of list) {
+    let count   = 0;
+    let errnads = allErrands();
+    for (const errand of errnads) {
         if (!errand.done) {
             count++;
         }
@@ -104,6 +129,7 @@ export function countOpen(list) {
 }
 
 export function count() {
+    let errands = allErrands();
     return "Open: " + countOpen(errands) + ", done: " + (errands.length - countOpen(errands));
 }
 
@@ -150,13 +176,7 @@ export function list(which) {
         return "Enter a valid list command!";
     }
 
-    const wantDone = which === "done";
-    let matching = [];
-    for (const errand of errands) {
-        if (errand.done === wantDone) {
-            matching.push(errand);
-        }
-    }
+    const matching = errandsByDone(which === "done");
 
     if (matching.length === 0) {
         return "No " + which + " errands.";
@@ -167,21 +187,21 @@ export function list(which) {
 
 // Lab 2.12. Return the matching errands, one line each, then '1 found'.
 // No match: 'No errands match "milk".'
-export function search(query) {
-    let searched = searchErrands(errands, query);
-    let found = [];
+// export function search(query) {
+//     let searched = searchErrands(errands, query);
+//     let found = [];
 
-    if (searched.length === 0) {
-        found.push("No errands match \"" + query + "\".");
-    } else {
-        for (const errand of searched) {
-            found.push(formatErrand(errand));
-        }
-        found.push(found.length + " found");
-    }
+//     if (searched.length === 0) {
+//         found.push("No errands match \"" + query + "\".");
+//     } else {
+//         for (const errand of searched) {
+//             found.push(formatErrand(errand));
+//         }
+//         found.push(found.length + " found");
+//     }
 
-    return found.join("\n");
-}
+//     return found.join("\n");
+// }
 
 // Lab 2.12. idText is what was typed, for example '2'.
 // Return 'Done #2: Pay the bill', 'No errand #9.' or '#2 is already done.'
