@@ -76,10 +76,6 @@ export function search(query){
 // The helpers above them do the real work, and the lab tests check them.
 // Each function says what it must return. Run npm run where to see what is next.
 
-// The errands while the program runs. They are gone when it stops.
-const errands = [];
-let nextId = 1;
-
 // ---- Helpers ----
 
 // Lab 2.10. One errand as one line.
@@ -118,9 +114,8 @@ export function formatList(list) {
 
 // Lab 2.12. How many errands in the list are not done.
 export function countOpen(list) {
-    let count   = 0;
-    let errnads = allErrands();
-    for (const errand of errnads) {
+    let count = 0;
+    for (const errand of list) {
         if (!errand.done) {
             count++;
         }
@@ -147,22 +142,6 @@ export function searchErrands(list, query) {
 
 // ---- Commands (cli.js calls these) ----
 
-// Lab 2.10. Add an errand with the next id and return 'Added #1: Buy rice'.
-// Refuse empty text (or only spaces) with 'Errand text cannot be empty.'
-
-// export function add(text) {
-//     text = text.trim();
-
-//     if (text.length === 0) {
-//         return "Errand text cannot be empty.";
-//     }
-
-//     errands.push({ id: nextId, text: text, done: false });
-//     nextId++;
-
-//     return "Added #" + (nextId - 1) + ": " + text;
-// }
-
 // Lab 2.10: list('') returns formatList of every errand.
 // Capstone 2: list('open') and list('done').
 export function list(which) {
@@ -184,37 +163,3 @@ export function list(which) {
 
     return formatList(matching);
 }
-
-// Lab 2.12. Return the matching errands, one line each, then '1 found'.
-// No match: 'No errands match "milk".'
-// export function search(query) {
-//     let searched = searchErrands(errands, query);
-//     let found = [];
-
-//     if (searched.length === 0) {
-//         found.push("No errands match \"" + query + "\".");
-//     } else {
-//         for (const errand of searched) {
-//             found.push(formatErrand(errand));
-//         }
-//         found.push(found.length + " found");
-//     }
-
-//     return found.join("\n");
-// }
-
-// Lab 2.12. idText is what was typed, for example '2'.
-// Return 'Done #2: Pay the bill', 'No errand #9.' or '#2 is already done.'
-// export function done(idText) {
-//     if (!(idText < nextId && idText > 0)) {
-//         return "No errand #" + idText + ".";
-//     }
-
-//     let errand = errands[idText - 1];
-//     if (errand.done) {
-//         return "#" + idText + " is already done.";
-//     }
-
-//     errands[idText - 1].done = true;
-//     return "Done #" + errand.id + ": " + errand.text;
-// }

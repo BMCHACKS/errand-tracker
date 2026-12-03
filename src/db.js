@@ -92,7 +92,7 @@ export function errandsByDone(isDone){
     let flag = 0;
     if (isDone) flag = 1;
 
-    let errandsRows = db.prepare('SELECT id, text, done FROM errands WHERE done = ?').all(isDone);
+    let errandsRows = db.prepare('SELECT id, text, done FROM errands WHERE done = ?').all(flag);
     let errands     = [];
 
     for (const row of errandsRows){
