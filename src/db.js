@@ -39,9 +39,7 @@ export function insertErrand(text){
 }
 
 function toErrand(row){
-    let d = false;
-    if (row.done === 1) d = true;
-    return {id: row.id, text: row.text, done: d};
+    return new Errand(row.id, row.text, row.done === 1);
 }
 
 export function allErrands(){

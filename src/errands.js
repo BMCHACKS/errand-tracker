@@ -22,7 +22,7 @@ export function remove(idText){
     }
 
     deleteErrandRow(id);
-    return 'Deleted #' + id + ": " + errand.text;
+    return 'Deleted #' + id + ": " + errand.getText();
 }
 
 export function done(idText){
@@ -33,12 +33,9 @@ export function done(idText){
         return "No errand #" + id + ".";
     }
 
-    if (errand.done === true) {
-        return "#" + id + " is already done.";
-    }
-
+    errand.markDone();
     setDone(id, true);
-    return "Done #" + id + ": " + errand.text; 
+    return "Done #" + id + ": " + errand.getText(); 
 }
 
 
@@ -77,11 +74,7 @@ export function search(query){
 // { id: 1, text: 'Buy rice', done: false } gives '#1 [ ] Buy rice'
 // { id: 4, text: 'Pay the bill', done: true } gives '#4 [x] Pay the bill'
 export function formatErrand(errand) {
-    let brackets = "[ ]";
-    if (errand.done) {
-        brackets = "[x]";
-    }
-    return "#" + errand.id + " " + brackets + " " + errand.text;
+    return errand.toLine();
 }
 
 // Lab 2.10. Every errand on its own line, then 'You have 2 errands'
@@ -111,7 +104,7 @@ export function formatList(list) {
 export function countOpen(list) {
     let count = 0;
     for (const errand of list) {
-        if (!errand.done) {
+        if (!errand.isDone()) {
             count++;
         }
     }
@@ -128,7 +121,7 @@ export function count() {
 export function searchErrands(list, query) {
     let matches = [];
     for (const errand of list) {
-        if (errand.text.toLowerCase().includes(query.trim().toLowerCase())) {
+        if (errand.getText().toLowerCase().includes(query.trim().toLowerCase())) {
             matches.push(errand);
         }
     }
