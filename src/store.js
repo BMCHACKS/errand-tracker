@@ -1,8 +1,7 @@
-
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Errand, cleanText } from './errand.js';
+import { Errand } from './errand.js';
 
 export class ErrandStore{
     #db;
@@ -23,9 +22,9 @@ export class ErrandStore{
     }
 
     add(text){
-        const clean  = cleanText(text);
-        const result = this.#db.prepare('INSERT INTO errands (text) VALUES (?)').run(clean);
-        return new Errand(Number(result.lastInsertRowid), clean);
+        const errand = new Errand(0, text);
+        const result = this.#db.prepare('INSERT INTO errands (text) VALUES (?)').run(errand.getText());
+        return this.#makeNewErrand(result.lastInsertRowid, errand.getText(), 0);
     }
 
     all(){
@@ -33,7 +32,7 @@ export class ErrandStore{
         const errands = [];
 
         for (const errand of result){
-            errands.push(new Errand(Number(errand.id), errand.text, errand.done === 1));
+            errands.push(this.#makeNewErrand(errand.id, errand.text, errand.done));
         }
 
         return errands;
@@ -45,7 +44,7 @@ export class ErrandStore{
             return undefined;
         }
 
-        return new Errand(row.id, row.text, row.done === 1);
+        return this.#makeNewErrand(row.id, row.text, row.done);
     }
 
     byDone(isDone){
@@ -57,7 +56,7 @@ export class ErrandStore{
         const rows = this.#db.prepare('SELECT id, text, done FROM errands WHERE done = ?').all(flag);
         const list = [];
         for (const row of rows){
-            list.push(new Errand(row.id, row.text, row.done === 1));
+            list.push(this.#makeNewErrand(row.id, row.text, row.done));
         }
 
         return list;
@@ -68,7 +67,7 @@ export class ErrandStore{
         const errands = [];
 
         for (const errand of result){
-            errands.push(new Errand(errand.id, errand.text, errand.done === 1));
+            errands.push(this.#makeNewErrand(errand.id, errand.text, errand.done));
         }
 
         return errands;
@@ -87,5 +86,8 @@ export class ErrandStore{
         this.#db.prepare('DELETE FROM errands WHERE id = ?').run(id);
     }
 
-}
+    #makeNewErrand(id, text, done){
+        return new Errand(Number(id), text, done === 1);
+    }
 
+}
