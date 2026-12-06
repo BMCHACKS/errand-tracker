@@ -42,5 +42,53 @@ export class ErrandStore{
 
         return errands;
     }
+
+    get(id){
+        const row = this.#db.prepare('SELECT id, text, done FROM errands WHERE id = ?').get(id);
+        if (row === undefined){
+            return undefined;
+        }
+
+        return new Errand(row.id, row.text, row.done === 1);
+    }
+
+    byDone(isDone){
+        let flag = 0;
+        if (isDone){
+            flag = 1;
+        }
+
+        const rows = this.#db.prepare('SELECT id, text, done FROM errands WHERE done = ?').all(flag);
+        const list = [];
+        for (const row of rows){
+            list.push(new Errand(row.id, row.text, row.done === 1));
+        }
+
+        return list;
+    }
+
+    search(query){
+        const result  = this.#db.prepare('SELECT id, text, done FROM errands WHERE text LIKE ? ORDER BY id').all('%' + query + '%');
+        const errands = [];
+
+        for (const errand of result){
+            errands.push(new Errand(errand.id, errand.text, errand.done === 1));
+        }
+
+        return errands;
+    }
+
+    save(errand){
+        let flag = 0
+        if (errand.isDone()){
+            flag = 1;
+        }
+
+        this.#db.prepare('UPDATE errands SET done = ? WHERE id = ?').run(flag, errand.getId());
+    }
+
+    remove(id){
+        this.#db.prepare('DELETE FROM errands WHERE id = ?').run(id);
+    }
 }
 
