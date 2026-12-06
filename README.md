@@ -87,10 +87,10 @@ Table preview:
 
 | id | text | done | created_at |
 |----|------|------|------------|
-| 1  | Meet Ceo BMC_Co | 0 | 2026-12-01T09:15:00Z |
-| 2  | Buy rice | 1 | 2026-12-01T10:30:00Z |
-| 3  | Call QLegend | 0 | 2026-12-02T14:05:00Z |
-| 4  | Pay the bill | 1 | 2026-12-03T08:45:00Z |
+| 1  | Meet Ceo BMC_Co | 0 | 2026-11-01T09:15:00Z |
+| 2  | Buy rice | 1 | 2026-11-01T10:30:00Z |
+| 3  | Call QLegend | 0 | 2026-11-02T14:05:00Z |
+| 4  | Pay the bill | 1 | 2026-11-03T08:45:00Z |
 
 
 ## Start again empty
