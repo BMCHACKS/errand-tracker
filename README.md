@@ -1,78 +1,29 @@
 # Errand tracker
 
-A small command-line errand tracker.
+A small command-line errand tracker that saves your errands in a SQLite database.
 
-**Get the code**
+## What it does
 
-```
-git clone https://github.com/BMCHACKS/errand-tracker.git
-cd errand-tracker
-```
+You type commands at a prompt and the tracker keeps your list of errands between runs.
 
-**How to Run it**
+| Command | What it does |
+|---------|--------------|
+| `add some errand` | Adds a new errand |
+| `list` | Shows all errands |
+| `list open` | Shows only the errands that are not done |
+| `list done` | Shows only the errands that are done |
+| `done 1` | Marks errand number 1 as done |
+| `delete 1` | Deletes errand number 1 |
+| `search word` | Shows every errand whose text contains the word, ignoring upper and lower case |
+| `count` | Shows how many errands are open and how many are done |
+| `help` | Shows the list of commands |
+| `quit` | Stops the program |
 
-```
-npm start
-```
+### Where the data lives
 
-**Features**
+The errands are saved in the file `./data/errands.db`. This file is not committed to git, so every person who clones the project starts with their own empty list.
 
-- add  some_errand : adds a given errand to the tracker
-- list : shows all errands
-  - list open : displays all open errands
-  - list done : displays all done errands
-- done 1 : marks the errand with that number as done
-- search ___ : searches for a given keyword in all tasks, displays all tasks which include the given string
-- count : displays count of done and open errands
-- quit : ends the program
-
-**Sample Run**
-
-```
-$ npm start
-
-> errand-tracker@1.0.0 start
-> node src/cli.js
-
-Errand tracker. Type help to see the commands, quit to stop.
-> add Meet CEO of BMC Co
-Added #1: Meet CEO of BMC Co
-> list
-#1 [ ] Meet CEO of BMC Co
-You have 1 errand
-> add Go to design workshop on 25th nov
-Added #2: Go to design workshop on 25th nov
-> add Design 3D keyword with Mr. Brown
-Added #3: Design 3D keyword with Mr. Brown
-> list
-#1 [ ] Meet CEO of BMC Co
-#2 [ ] Go to design workshop on 25th nov
-#3 [ ] Design 3D keyword with Mr. Brown
-You have 3 errands
-> done 1
-Done #1: Meet CEO of BMC Co
-> list
-#1 [x] Meet CEO of BMC Co
-#2 [ ] Go to design workshop on 25th nov
-#3 [ ] Design 3D keyword with Mr. Brown
-You have 3 errands
-> list done
-#1 [x] Meet CEO of BMC Co
-You have 1 errand
-> list open
-#2 [ ] Go to design workshop on 25th nov
-#3 [ ] Design 3D keyword with Mr. Brown
-You have 2 errands
-> count
-Open: 2, done: 1
-> quit
-Bye.
-```
-
-## Where the data lives
-The data lives in the file: `./data/errands.db`
-
-The SQLite table definition:
+The file holds one SQLite table:
 
 ```
 CREATE TABLE IF NOT EXISTS errands (
@@ -83,25 +34,33 @@ CREATE TABLE IF NOT EXISTS errands (
 )
 ```
 
-Table preview:
+- `id`: the errand's number, given automatically
+- `text`: what the errand says
+- `done`: `0` if it is still open, `1` if it is done
+- `created_at`: when the errand was added
+
+For example, the table can look like this:
 
 | id | text | done | created_at |
 |----|------|------|------------|
 | 1  | Meet Ceo BMC_Co | 0 | 2026-11-01T09:15:00Z |
 | 2  | Buy rice | 1 | 2026-11-01T10:30:00Z |
 | 3  | Call QLegend | 0 | 2026-11-02T14:05:00Z |
-| 4  | Pay the bill | 1 | 2026-11-03T08:45:00Z |
 
+## How the code is organised
 
-## Start again empty
+- `src/errand.js`: the `Errand` class, which is one errand. It guards its own rules: it refuses empty text, and it refuses `markDone` on an errand that is already done.
+- `src/store.js`: the `ErrandStore` class. It is the only code that talks to the database. It adds, finds, updates and deletes errands, and hands them back as `Errand` objects.
+- `src/errands.js`: the commands (`add`, `list`, `done`, `search`, `count`, `remove`). Each one calls the store and returns the text to print.
+- `src/cli.js`: the prompt. It reads what you type, calls the matching command in `errands.js`, and prints the result.
 
-If you wish to remove all the data and start your errands from scratch. Then delete the following file (dont worry, it'll come back fresh after you run the program):
+## A sample session
 
-> ./data/errands.db
-
-### Sample run 2
+I typed:
 
 ```
+$ npm start
+
 Errand tracker. Type help to see the commands, quit to stop.
 > list
 #1 [ ] Meet CEO Ndure
@@ -127,3 +86,35 @@ You have 2 errands
 Bye.
 ```
 
+## Tests
+
+Run all the tests with:
+
+```
+npm test
+```
+
+My own tests check three rules:
+
+- An errand with only spaces as its text is refused, with the message "Errand text cannot be empty."
+- Marking an errand done a second time is refused, with the message "#7 is already done."
+- When `add` is refused because the text is empty, the store still holds the same errands as before.
+
+## How to run it
+
+
+```
+git clone https://github.com/BMCHACKS/errand-tracker.git
+cd errand-tracker
+npm start
+```
+
+Stop the tracker by typing `quit`.
+
+### Start again empty
+
+To remove all your errands and start from scratch:
+
+1. Stop the tracker with `quit`.
+2. Delete the file `./data/errands.db`.
+3. Start it again with `npm start`. A fresh, empty file is created automatically.

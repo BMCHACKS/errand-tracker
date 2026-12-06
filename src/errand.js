@@ -1,17 +1,11 @@
-// Return the text without spaces at the ends.
-// Throw new Error('Errand text cannot be empty.') if nothing is left.
-// Start with String(text).trim(), so that a missing text is refused too.
 export function cleanText(text) {
   const clean = String(text).trim();
   if (clean === ''){
     throw new Error('Errand text cannot be empty.'); 
   }
-
   return clean;
 }
 
-// This is the class from chapter 4.3. It works, but its fields are public
-// and it refuses nothing. Change it in the four steps marked below.
 export class Errand {
   // STEP A: declare the private fields #id, #text and #done here.
   #id;
