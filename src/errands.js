@@ -9,13 +9,8 @@ export function shutdown(){
 }
 
 export function add(text){
-    const clean = text.trim();
-    if (clean === ''){
-        return 'Errand text cannot be empty.';
-    }
-
-    const errand = insertErrand(clean);
-    return 'Added #' + errand.id + ': ' + errand.text;
+    const errand = insertErrand(text);
+    return 'Added #' + errand.getId() + ': ' + errand.getText();
 }
 
 export function remove(idText){

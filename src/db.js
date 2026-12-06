@@ -1,5 +1,6 @@
 // db.js: everything that talks to the database (module 3)
 import { DatabaseSync } from 'node:sqlite';
+import { Errand, cleanText } from './errand.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -32,8 +33,9 @@ export function closeDb(){
 // PART F, ask what happened: the result holds the new row's id.
 // PART G, give back: the errand in the shape the rest of the app uses.
 export function insertErrand(text){
-    const result = db.prepare('INSERT INTO errands (text) VALUES (?)').run(text);
-    return { id: Number(result.lastInsertRowid), text: text, done: false};
+    const clean  = cleanText(text);
+    const result = db.prepare('INSERT INTO errands (text) VALUES (?)').run(clean);
+    return new Errand(Number(result.lastInsertRowid), clean);
 }
 
 function toErrand(row){
