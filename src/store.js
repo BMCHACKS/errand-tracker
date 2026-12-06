@@ -1,14 +1,12 @@
-// store.js (the start of the calss)
+
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Errand, cleanText } from './errand.js';
 
 export class ErrandStore{
-    // PART A, the connection becomes a private field: noting outside the class can reach the database
     #db;
 
-    // PART B, make the database and table: the same line as openDB, make the folder, open the file, make the table
     constructor(filePath){
         fs.mkdirSync(path.dirname(filePath), { recursive:true });
         this.#db = new DatabaseSync(filePath);
@@ -19,13 +17,11 @@ export class ErrandStore{
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )`);
     }
-
-    // PART C, close DB
+  
     close(){
         this.#db.close();
     }
 
-    // PART D, add: clean the text ( it throws if empty), save it, give back an Errand.
     add(text){
         const clean  = cleanText(text);
         const result = this.#db.prepare('INSERT INTO errands (text) VALUES (?)').run(clean);
@@ -79,7 +75,7 @@ export class ErrandStore{
     }
 
     save(errand){
-        let flag = 0
+        let flag = 0;
         if (errand.isDone()){
             flag = 1;
         }
@@ -90,5 +86,6 @@ export class ErrandStore{
     remove(id){
         this.#db.prepare('DELETE FROM errands WHERE id = ?').run(id);
     }
+
 }
 

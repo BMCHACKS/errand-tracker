@@ -7,18 +7,16 @@ export function cleanText(text) {
 }
 
 export class Errand {
-  // STEP A: declare the private fields #id, #text and #done here.
   #id;
   #text;
   #done;
+  
   constructor(id, text, done = false) {
-    // STEP B: clean the text first (it may throw), then keep the three values.
     this.#id = id;
     this.#text = cleanText(text);
     this.#done = done;
   }
 
-  // STEP C: add getId(), getText() and isDone() here.
   getId(){
     return this.#id;
   }
@@ -30,7 +28,7 @@ export class Errand {
   isDone(){
     return this.#done;
   }
-  // STEP D: throw new Error('#' + id + ' is already done.') if it is done already.
+
   markDone() {
     if (this.#done){
       throw new Error('#' + this.#id + ' is already done.');
@@ -38,7 +36,7 @@ export class Errand {
     this.#done = true;
   }
 
-  // Keep the line the same. Change what it reads, because the fields are private now.
+  
   toLine() {
     let tick = '[ ]';
     if (this.#done) {
