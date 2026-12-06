@@ -1,41 +1,41 @@
-import { openDb, closeDb, insertErrand, allErrands, getErrand, deleteErrandRow, setDone, findErrands, errandsByDone } from './db.js';
+import { ErrandStore } from "./store.js";
+
+let store;
 
 export function setup(filePath){
-    openDb(filePath);
+    store = new ErrandStore(filePath);
 }
 
 export function shutdown(){
-    closeDb();
+    store.close();
 }
 
 export function add(text){
-    const errand = insertErrand(text);
+    const errand = store.add(text);
     return 'Added #' + errand.getId() + ': ' + errand.getText();
 }
 
 export function remove(idText){
     let id     = Number(idText);
-    let errand = getErrand(id); 
+    let errand = store.get(id);
     
     if (errand === undefined){
         return "No errand #" + id + ".";
     }
 
-    deleteErrandRow(id);
+    store.remove(id);
     return 'Deleted #' + id + ": " + errand.getText();
 }
 
 export function done(idText){
-    let id     = Number(idText);
-    let errand = getErrand(id);
-
+    const errand = store.get(Number(idText));
     if (errand === undefined){
-        return "No errand #" + id + ".";
+        return 'No errand #' + idText + '.';
     }
 
     errand.markDone();
-    setDone(id, true);
-    return "Done #" + id + ": " + errand.getText(); 
+    store.save(errand);
+    return 'Done #' + errand.getId() + ': ' + errand.getText();
 }
 
 
@@ -46,7 +46,7 @@ export function search(query){
         return "Type what to search for, for example: search rice";
     }
 
-    let matches = findErrands(query);
+    let matches = store.search(query);
     let errands = [];
 
     if (matches.length === 0){
@@ -112,7 +112,7 @@ export function countOpen(list) {
 }
 
 export function count() {
-    let errands = allErrands();
+    let errands = store.all();
     return "Open: " + countOpen(errands) + ", done: " + (errands.length - countOpen(errands));
 }
 
@@ -136,14 +136,14 @@ export function list(which) {
     which = which.trim().toLowerCase();
 
     if (which === "") {
-        return formatList(allErrands());
+        return formatList(store.all());
     }
 
     if (which !== "open" && which !== "done") {
         return "Enter a valid list command!";
     }
 
-    const matching = errandsByDone(which === "done");
+    const matching = store.byDone(which === "done");
 
     if (matching.length === 0) {
         return "No " + which + " errands.";
