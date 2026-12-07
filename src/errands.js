@@ -46,10 +46,6 @@ export function search(query){
         return "Type what to search for, for example: search rice";
     }
 
-    if (query.length < 2){
-        return "Query must have at least 2 letters";
-    }
-
     let matches = store.search(query);
     let errands = [];
 

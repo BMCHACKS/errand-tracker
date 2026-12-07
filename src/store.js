@@ -63,6 +63,10 @@ export class ErrandStore{
     }
 
     search(query){
+		if (query.length < 2){
+			return "Query must have at least 2 letters";
+		}
+		
         const result  = this.#db.prepare('SELECT id, text, done FROM errands WHERE text LIKE ? ORDER BY id').all('%' + query + '%');
         const errands = [];
 
