@@ -29,6 +29,10 @@ export class Errand {
     return this.#done;
   }
 
+  rename(newText) {
+    this.#text = cleanText(newText);
+  }
+
   markDone() {
     if (this.#done){
       throw new Error('#' + this.#id + ' is already done.');

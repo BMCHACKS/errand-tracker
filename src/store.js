@@ -63,10 +63,6 @@ export class ErrandStore{
     }
 
     search(query){
-		if (query.length < 2){
-			return "Query must have at least 2 letters";
-		}
-		
         const result  = this.#db.prepare('SELECT id, text, done FROM errands WHERE text LIKE ? ORDER BY id').all('%' + query + '%');
         const errands = [];
 
@@ -83,7 +79,7 @@ export class ErrandStore{
             flag = 1;
         }
 
-        this.#db.prepare('UPDATE errands SET done = ? WHERE id = ?').run(flag, errand.getId());
+        this.#db.prepare('UPDATE errands SET text = ?, done = ? WHERE id = ?').run(errand.getText(), flag, errand.getId());
     }
 
     remove(id){

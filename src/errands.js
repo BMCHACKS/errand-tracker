@@ -42,17 +42,17 @@ export function done(idText){
 export function search(query){
     query = query.trim().toLowerCase();
 
-    if (query === ''){
-        return "Type what to search for, for example: search rice";
+    if (query.length < 2){
+        return "Type at least 2 letters to search for, for example: search rice";
     }
 
-    let matches = store.search(query);
-    let errands = [];
+    const matches = store.search(query);
 
     if (matches.length === 0){
         return "No errands match \"" + query + "\".";
     }
 
+    const errands = [];
     for (const errand of matches){
         errands.push(formatErrand(errand));
     }
